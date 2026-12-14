@@ -122,7 +122,7 @@ details summary{cursor:pointer;color:var(--mute)}
       <button class="ghost" id="btnSave">Enregistrer</button>
       <span class="status" id="status"></span>
     </div>
-    <div class="mini" style="margin-top:6px">5 numéros (1-50) + 2 étoiles (1-12). Grilles du ticket du 14/01/26, jouées toute l'année 2026 (mardi + vendredi). Enregistré dans votre navigateur.</div>
+    <div class="mini" style="margin-top:6px">5 numéros (1-50) + 2 étoiles (1-12). Saisissez vos 4 grilles puis cliquez sur « Enregistrer » : elles restent uniquement sur cet appareil. Enregistré dans votre navigateur.</div>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -175,9 +175,7 @@ const PRICE=2.5; // prix d'une grille en Belgique (€)
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('fr-BE',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 
-const DEFAULT_CFG={start:'2026-01-01',end:'2026-12-31',grids:[
- {n:[8,22,31,36,45],s:[4,5]},{n:[11,19,27,31,48],s:[7,9]},
- {n:[4,10,12,35,41],s:[8,11]},{n:[21,25,27,44,49],s:[8,12]}]};
+const DEFAULT_CFG={start:'2026-01-01',end:'2026-12-31',grids:[0,1,2,3].map(()=>({n:['','','','',''],s:['','']}))};
 let cfg=JSON.parse(localStorage.getItem('emb_cfg_v3')||'null')||DEFAULT_CFG;
 let draws=JSON.parse(localStorage.getItem(LS_DRAWS)||'[]');
 
@@ -281,6 +279,7 @@ function render(){
       <div class="body"><div class="chips">${chips}</div></div></div>`;
   }).join('');
   $('draws').innerHTML=html||'<div class="status">Aucun tirage depuis la date de départ. Cliquez sur « Mettre à jour ».</div>';
+  if(!valid.some(Boolean))$('draws').insertAdjacentHTML('afterbegin','<div class="status" style="padding:10px 0;color:#f5c04a">👆 Saisissez d’abord vos grilles (5 numéros + 2 étoiles) en haut de page, puis cliquez sur « Enregistrer ».</div>');
   const net=won-stake;
   drawExtras(list);drawStats(list,mine);
   $('kpis').innerHTML=`
