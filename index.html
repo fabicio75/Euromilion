@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Euromillions">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Euromillions Belgique – Contrôle de mes grilles</title>
+<meta name="claude:search" content="Tableau de bord sombre pour contrôler 4 grilles d'Euromillions (Belgique) sur tous les tirages de 2026. Affiche les numéros gagnants en surbrillance, l'historique des gains, un graphique de tendance du bilan et des statistiques de fréquence des numéros et étoiles. Les 99 tirages de 2026 sont préchargés.">
+<style>
+:root{
+  --bg:#0b0d14;--panel:#141824;--panel2:#1b2030;--line:#262c40;--txt:#e8ebf5;--mute:#8a93b0;
+  --gold:#f5c04a;--blue:#4f8cff;--green:#35d39a;--red:#ff5d73;--violet:#8b6cff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a2150 0,transparent 60%),var(--bg);color:var(--txt);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:24px}
+h1{margin:0;font-size:26px;letter-spacing:.3px}
+h1 span{background:linear-gradient(90deg,var(--gold),#ff9a4a);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:13px}
+button,.btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:0;border-radius:10px;padding:10px 16px;
+  font-weight:600;cursor:pointer;font-size:14px;transition:.15s}
+button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+button:disabled{opacity:.5;cursor:wait}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px;box-shadow:0 8px 30px #0006}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:26px;margin-top:4px}
+.kpi small{color:var(--mute);text-transform:uppercase;letter-spacing:.8px;font-size:11px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.grids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.grid-box label{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+.inputs{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.inputs input{width:38px;padding:7px 0;text-align:center;background:#0e1220;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-weight:600}
+.inputs input.star{border-color:#7a6320;color:var(--gold)}
+.inputs input:focus{outline:2px solid var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=date],input[type=text],textarea{background:#0e1220;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font:inherit}
+textarea{width:100%;min-height:90px;font-family:monospace;font-size:12px}
+.status{font-size:13px;color:var(--mute)}
+.draw{border-top:1px solid var(--line);padding:14px 0}
+.draw:first-child{border-top:0}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;cursor:pointer}
+.dhead .date{font-weight:700}
+.balls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ball{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:#232a40;color:#aab3d0;border:2px solid transparent}
+.ball.hit{background:var(--blue);color:#fff;box-shadow:0 0 10px #4f8cff88}
+.star{}
+.ball.s{border-radius:50% 50% 50% 50%;background:#3a3118;color:#b9a25a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:34px;height:34px;border:0}
+.ball.s.hit{background:var(--gold);color:#222;box-shadow:none}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip .balls{gap:3px}
+.chip .ball{width:22px;height:22px;font-size:10px}
+.chip .ball.s{width:24px;height:24px}
+.chip.win{border-color:var(--green);background:#12281f}
+.tag{font-size:12px;font-weight:700;white-space:nowrap}
+.draw .body{display:none}.draw.open .body{display:block}
+.mini{color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+details summary{cursor:pointer;color:var(--mute)}
+.toast{color:var(--red);font-size:13px;margin-top:8px}
+
+.ball.hit{background:var(--green)!important;color:#06130d!important;box-shadow:0 0 0 2px #35d39a55,0 0 14px #35d39acc;transform:scale(1.12);font-weight:800}
+.ball.s.hit{background:var(--gold)!important;color:#222!important;box-shadow:none;filter:drop-shadow(0 0 6px #f5c04a)}
+.ball.mine{background:#35d39a33;color:#35d39a;border-color:#35d39a}
+.ball.s.mine{background:var(--gold);color:#222;border:0;filter:drop-shadow(0 0 6px #f5c04a)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat h3{margin:0 0 8px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+.stat b{font-size:20px}
+.top{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.top .ball{width:38px;height:38px;position:relative}
+.top .ball i{position:absolute;bottom:-9px;right:-4px;font-style:normal;font-size:10px;background:#0e1220;border-radius:6px;padding:0 4px;color:var(--mute)}
+
+@media (max-width:640px){
+  .wrap{padding:max(14px,env(safe-area-inset-top)) 10px max(40px,env(safe-area-inset-bottom))}
+  h1{font-size:21px}.card{padding:14px;border-radius:14px}
+  header{flex-direction:column;align-items:stretch}header button{width:100%;padding:13px}
+  .grids{grid-template-columns:1fr 1fr}
+  .inputs input{width:34px;padding:9px 0;font-size:16px}
+  .kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:21px}
+  .chips{grid-template-columns:1fr}
+  .dhead{flex-direction:column;align-items:flex-start}
+  #history{overflow-x:auto}table{font-size:12px}
+  input[type=date],input[type=text]{font-size:16px;width:100%}
+  .row{gap:8px}#mStars{width:100%!important}
+  button{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🍀 <span>Euromillions</span> Belgique</h1>
+      <div class="sub">Contrôle automatique de mes 4 grilles – tirages du mardi et vendredi</div>
+    </div>
+    <div class="row">
+      <button id="btnUpdate">⟳ Mettre à jour les numéros</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Mes 4 grilles</h2>
+    <div class="grids" id="grids"></div>
+    <div class="row" style="margin-top:14px">
+      <label class="sub">Du&nbsp;<input type="date" id="startDate"></label>
+      <label class="sub">au&nbsp;<input type="date" id="endDate"></label>
+      <button class="ghost" id="btnSave">Enregistrer</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div class="mini" style="margin-top:6px">5 numéros (1-50) + 2 étoiles (1-12). Grilles du ticket du 14/01/26, jouées toute l'année 2026 (mardi + vendredi). Enregistré dans votre navigateur.</div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>Tendance du bilan</h2>
+    <div id="chart"></div>
+  </div>
+
+  <div class="card">
+    <h2>Statistiques des tirages</h2>
+    <div id="stats"></div>
+  </div>
+
+  <div class="card">
+    <h2>Historique des gains 2026</h2>
+    <div id="history"></div>
+  </div>
+
+  <div class="card">
+    <h2>Résultats par tirage</h2>
+    <div id="draws"><div class="status">Cliquez sur « Mettre à jour » pour charger les tirages.</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Ajout manuel / import</h2>
+    <div class="row">
+      <input type="date" id="mDate">
+      <input type="text" id="mNums" placeholder="5 numéros : 4 12 23 35 47" style="flex:1;min-width:200px">
+      <input type="text" id="mStars" placeholder="2 étoiles : 3 9" style="width:130px">
+      <button class="ghost" id="btnAdd">Ajouter le tirage</button>
+    </div>
+    <details style="margin-top:12px"><summary>Coller des données JSON (secours si la mise à jour échoue)</summary>
+      <textarea id="json" placeholder='[{"date":"2026-01-02","numbers":[1,2,3,4,5],"stars":[1,2]}]'></textarea>
+      <button class="ghost" id="btnJson" style="margin-top:6px">Importer</button>
+    </details>
+    <details style="margin-top:12px"><summary>Barème des rangs (gains moyens indicatifs)</summary>
+      <table id="rankTable"></table>
+    </details>
+  </div>
+</div>
+
+<script>
+const LS_CFG='emb_cfg_v1', LS_DRAWS='emb_draws_v1';
+const RANKS={ // "n+s": [rang, gain indicatif € utilisé si l'API ne donne rien]
+ "5+2":[1,17000000],"5+1":[2,400000],"5+0":[3,60000],"4+2":[4,3500],"4+1":[5,200],"3+2":[6,100],
+ "4+0":[7,50],"2+2":[8,20],"3+1":[9,15],"3+0":[10,12],"1+2":[11,10],"2+1":[12,8],"2+0":[13,4]};
+const RANK_BY_N={};Object.entries(RANKS).forEach(([k,v])=>RANK_BY_N[v[0]]=k);
+const PRICE=2.5; // prix d'une grille en Belgique (€)
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString('fr-BE',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+
+const DEFAULT_CFG={start:'2026-01-01',end:'2026-12-31',grids:[
+ {n:[8,22,31,36,45],s:[4,5]},{n:[11,19,27,31,48],s:[7,9]},
+ {n:[4,10,12,35,41],s:[8,11]},{n:[21,25,27,44,49],s:[8,12]}]};
+let cfg=JSON.parse(localStorage.getItem('emb_cfg_v3')||'null')||DEFAULT_CFG;
+let draws=JSON.parse(localStorage.getItem(LS_DRAWS)||'[]');
+
+/* ---------- grilles ---------- */
+function renderGrids(){
+  $('grids').innerHTML=cfg.grids.map((g,i)=>`
+    <div class="grid-box"><label>Grille ${i+1}</label><div class="inputs">
+      ${g.n.map((v,j)=>`<input type="number" min="1" max="50" data-g="${i}" data-t="n" data-i="${j}" value="${v}">`).join('')}
+      ${g.s.map((v,j)=>`<input class="star" type="number" min="1" max="12" data-g="${i}" data-t="s" data-i="${j}" value="${v}" title="Étoile">`).join('')}
+    </div></div>`).join('');
+  $('startDate').value=cfg.start;$('endDate').value=cfg.end||'';
+}
+function saveCfg(){
+  document.querySelectorAll('#grids input').forEach(inp=>{
+    cfg.grids[inp.dataset.g][inp.dataset.t][inp.dataset.i]=inp.value;
+  });
+  cfg.start=$('startDate').value||'2026-01-01';cfg.end=$('endDate').value||'';
+  localStorage.setItem('emb_cfg_v3',JSON.stringify(cfg));
+  render();
+}
+function gridValid(g){
+  const n=g.n.map(Number).filter(x=>x>=1&&x<=50),s=g.s.map(Number).filter(x=>x>=1&&x<=12);
+  return n.length===5&&s.length===2&&new Set(n).size===5&&new Set(s).size===2;
+}
+
+/* ---------- données ---------- */
+function normDraw(d){
+  const date=(d.date||d.drawn_at||d.draw_date||'').slice(0,10);
+  const numbers=(d.numbers||d.balls||[]).map(Number);
+  const stars=(d.stars||d.lucky_stars||[]).map(Number);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||numbers.length!==5||stars.length!==2) return null;
+  const prizes={};
+  (d.prizes||[]).forEach(p=>{const r=Number(p.rank),v=Number(p.prize);if(r&&v>=0&&v===v)prizes[r]=v;});
+  return {date,numbers:numbers.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b),prizes};
+}
+function mergeDraws(list){
+  const map=new Map(draws.map(d=>[d.date,d]));
+  let added=0;
+  list.map(normDraw).filter(Boolean).forEach(d=>{
+    const old=map.get(d.date);
+    if(!old)added++;
+    map.set(d.date,{...d,prizes:Object.keys(d.prizes).length?d.prizes:(old?old.prizes:{})});
+  });
+  draws=[...map.values()].sort((a,b)=>b.date.localeCompare(a.date));
+  localStorage.setItem(LS_DRAWS,JSON.stringify(draws));
+  return added;
+}
+async function update(){
+  const btn=$('btnUpdate');btn.disabled=true;$('status').textContent='Chargement…';
+  const year=new Date().getFullYear();
+  const urls=[];
+  for(let y=2026;y<=year;y++)urls.push(`https://euromillions.api.pedromealha.dev/v1/draws?year=${y}`);
+  urls.push('https://euromillions.api.pedromealha.dev/v1/draws');
+  let total=0,ok=false,err='';
+  for(const u of urls){
+    try{
+      const ac=new AbortController();const to=setTimeout(()=>ac.abort(),12000);const r=await fetch(u,{signal:ac.signal}).finally(()=>clearTimeout(to));if(!r.ok)throw new Error('HTTP '+r.status);
+      let j=await r.json();if(!Array.isArray(j))j=j.draws||j.data||[];
+      total+=mergeDraws(j);ok=true;
+      if(u.endsWith('/draws')&&!u.includes('year'))break;
+    }catch(e){err=e.message}
+  }
+  btn.disabled=false;
+  const last=draws[0]?draws[0].date:'—';
+  $('status').textContent=ok?`✓ Mis à jour (${total} nouveau(x) tirage(s)) – dernier tirage connu : ${last}`:`✗ Mise à jour automatique indisponible ici (${err}). Dernier tirage connu : ${last}. Les tirages de 2026 jusqu'au 11/12 sont déjà intégrés ; pour les suivants, utilisez « Ajout manuel / import » en bas de page.`;
+  render();
+}
+
+/* ---------- contrôle ---------- */
+function check(draw,g){
+  const n=g.n.map(Number),s=g.s.map(Number);
+  const hn=n.filter(x=>draw.numbers.includes(x)),hs=s.filter(x=>draw.stars.includes(x));
+  const key=hn.length+'+'+hs.length,r=RANKS[key];
+  const prize=r?(draw.prizes[r[0]]!=null&&draw.prizes[r[0]]>0?draw.prizes[r[0]]:r[1]):0;
+  return {hn,hs,rank:r?r[0]:0,prize,exact:r&&draw.prizes[r[0]]>0};
+}
+const balls=(arr,hits,cls='')=>arr.map(x=>`<span class="ball ${cls} ${hits.includes(x)?'hit':''}">${x}</span>`).join('');
+
+function render(){
+  $('rankTable').innerHTML='<tr><th>Rang</th><th>Combinaison</th><th>Gain indicatif</th></tr>'+
+    Object.entries(RANKS).map(([k,v])=>`<tr><td>${v[0]}</td><td>${k.replace('+',' n° + ')} ★</td><td>${eur(v[1])}</td></tr>`).join('');
+  const valid=cfg.grids.map(gridValid);
+  const mine={n:new Set(),s:new Set()};cfg.grids.forEach((g,i)=>{if(valid[i]){g.n.forEach(x=>mine.n.add(+x));g.s.forEach(x=>mine.s.add(+x));}});
+  const list=draws.filter(d=>d.date>=cfg.start&&(!cfg.end||d.date<=cfg.end));
+  let stake=0,won=0,nbWin=0,best=null;
+  const html=list.map((d,idx)=>{
+    let dw=0;
+    const chips=cfg.grids.map((g,i)=>{
+      if(!valid[i])return `<div class="chip"><span class="mini">Grille ${i+1} incomplète</span></div>`;
+      const c=check(d,g);stake+=PRICE;
+      if(c.rank){won+=c.prize;dw+=c.prize;nbWin++;if(!best||c.prize>best.prize)best={...c,date:d.date,grid:i+1};}
+      return `<div class="chip ${c.rank?'win':''}"><div><div class="mini">Grille ${i+1}</div>
+        <div class="balls">${balls(g.n.map(Number),d.numbers)}${balls(g.s.map(Number),d.stars,'s')}</div></div>
+        <div class="tag">${c.rank?`<span class="pos">Rang ${c.rank}<br>${eur(c.prize)}${c.exact?'':' ~'}</span>`:`<span class="mini">${c.hn.length}+${c.hs.length} · perdu</span>`}</div></div>`;
+    }).join('');
+    const dt=new Date(d.date+'T12:00:00').toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    return `<div class="draw ${idx===0?'open':''}"><div class="dhead" onclick="this.parentNode.classList.toggle('open')">
+      <span class="date">${dt}</span>
+      <span class="balls">${d.numbers.map(x=>`<span class="ball ${mine.n.has(x)?'mine':''}">${x}</span>`).join('')}${d.stars.map(x=>`<span class="ball s ${mine.s.has(x)?'mine':''}">${x}</span>`).join('')}</span>
+      <span class="tag ${dw?'pos':'mini'}">${dw?'+ '+eur(dw):'Aucun gain'}</span></div>
+      <div class="body"><div class="chips">${chips}</div></div></div>`;
+  }).join('');
+  $('draws').innerHTML=html||'<div class="status">Aucun tirage depuis la date de départ. Cliquez sur « Mettre à jour ».</div>';
+  const net=won-stake;
+  drawExtras(list);drawStats(list,mine);
+  $('kpis').innerHTML=`
+   <div class="kpi"><small>Tirages contrôlés</small><b>${list.length}</b></div>
+   <div class="kpi"><small>Mises (${valid.filter(Boolean).length} grilles × 2,50 €)</small><b>${eur(stake)}</b></div>
+   <div class="kpi"><small>Gains</small><b class="${won?'pos':''}">${eur(won)}</b></div>
+   <div class="kpi"><small>Bilan</small><b class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${eur(net)}</b></div>
+   <div class="kpi"><small>Grilles gagnantes</small><b>${nbWin}</b></div>
+   <div class="kpi"><small>Meilleur gain</small><b>${best?eur(best.prize):'—'}</b><div class="mini">${best?`${best.date} · grille ${best.grid}`:''}</div></div>`;
+}
+
+/* ---------- historique + graphique ---------- */
+function drawExtras(list){
+  const asc=[...list].sort((a,b)=>a.date.localeCompare(b.date));
+  const ng=cfg.grids.filter(gridValid).length;
+  let cs=0,cw=0;const pts=[],wins=[];
+  asc.forEach(d=>{
+    let w=0;
+    cfg.grids.forEach((g,i)=>{if(!gridValid(g))return;const c=check(d,g);
+      if(c.rank){w+=c.prize;wins.push({date:d.date,grid:i+1,c,g});}});
+    cs+=ng*PRICE;cw+=w;pts.push({date:d.date,w,net:cw-cs,cw,cs});
+  });
+  // tableau historique
+  const fd=x=>new Date(x+'T12:00:00').toLocaleDateString('fr-BE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+  $('history').innerHTML=wins.length?`<table><tr><th>Date</th><th>Grille</th><th>Combinaison</th><th>Rang</th><th>Gain</th></tr>`+
+    wins.slice().reverse().map(x=>`<tr><td>${fd(x.date)}</td><td>${x.grid}</td><td>${x.c.hn.length} n° + ${x.c.hs.length} ★</td><td>${x.c.rank}</td><td class="pos">${eur(x.c.prize)}${x.c.exact?'':' ~'}</td></tr>`).join('')+
+    `<tr><th colspan="4">Total gains</th><th class="pos">${eur(cw)}</th></tr></table>`:
+    '<div class="status">Aucun gain sur la période pour le moment.</div>';
+  // graphique
+  if(!pts.length){$('chart').innerHTML='<div class="status">Pas encore de données.</div>';return}
+  const W=900,H=280,L=56,R=16,T=16,B=36,n=pts.length;
+  const vals=pts.flatMap(p=>[p.net,p.cw,-p.cs,0]);
+  let mn=Math.min(...vals),mx=Math.max(...vals);if(mx===mn)mx=mn+1;
+  const x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),y=v=>T+(mx-v)*(H-T-B)/(mx-mn);
+  const line=k=>pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1)).join(' ');
+  const bw=Math.max(6,Math.min(30,(W-L-R)/n*0.5));
+  let grid='';for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4;grid+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#262c40"/><text x="${L-8}" y="${y(v)+4}" fill="#8a93b0" font-size="11" text-anchor="end">${Math.round(v)}€</text>`}
+  const step=Math.ceil(n/8);
+  const labels=pts.map((p,i)=>i%step?'':`<text x="${x(i)}" y="${H-12}" fill="#8a93b0" font-size="11" text-anchor="middle">${p.date.slice(8)}/${p.date.slice(5,7)}</text>`).join('');
+  const bars=pts.map((p,i)=>p.w?`<rect x="${x(i)-bw/2}" y="${y(p.w)}" width="${bw}" height="${y(0)-y(p.w)}" fill="#35d39a" opacity=".35" rx="3"><title>${p.date} : +${eur(p.w)}</title></rect>`:'').join('');
+  const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.net)}" r="4" fill="${p.net>=0?'#35d39a':'#ff5d73'}"><title>${p.date}\nBilan ${eur(p.net)}\nGains cumulés ${eur(p.cw)}</title></circle>`).join('');
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}
+    <line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#8a93b0" stroke-dasharray="4 4"/>
+    ${bars}
+    <path d="${line('cs').replace(/ (\d+\.?\d*)/g,(m,v)=>m)}" fill="none" stroke="none"/>
+    <path d="${pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(-p.cs).toFixed(1)).join(' ')}" fill="none" stroke="#ff5d73" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+    <path d="${line('cw')}" fill="none" stroke="#f5c04a" stroke-width="2.5"/>
+    <path d="${line('net')}" fill="none" stroke="#4f8cff" stroke-width="3"/>
+    ${dots}${labels}</svg>
+    <div class="row mini" style="gap:18px"><span style="color:#4f8cff">━ Bilan net</span><span style="color:#f5c04a">━ Gains cumulés</span><span style="color:#ff5d73">╌ Mises cumulées (négatif)</span><span style="color:#35d39a">▮ Gain du tirage</span></div>`;
+}
+
+/* ---------- statistiques ---------- */
+function freqBars(freq,max,mineSet,color){
+  const mx=Math.max(1,...Object.values(freq));
+  const W=900,H=130,n=max,bw=(W-10)/n;
+  return `<svg viewBox="0 0 ${W} ${H+20}" style="width:100%;height:auto">`+
+   Array.from({length:n},(_,i)=>{const v=i+1,f=freq[v]||0,h=f/mx*H;
+    const m=mineSet.has(v);
+    return `<rect x="${5+i*bw+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="2" fill="${m?'#35d39a':color}" opacity="${m?1:.55}"><title>${v} : ${f} fois${m?' (dans mes grilles)':''}</title></rect>
+     <text x="${5+i*bw+bw/2}" y="${H+13}" font-size="${n>20?8:11}" fill="${m?'#35d39a':'#8a93b0'}" text-anchor="middle">${v}</text>`}).join('')+`</svg>`;
+}
+function drawStats(list,mine){
+  const N=list.length;
+  if(!N){$('stats').innerHTML='<div class="status">Pas encore de tirages.</div>';return}
+  const asc=[...list].sort((a,b)=>a.date.localeCompare(b.date));
+  const fn={},fs={},last={},lastS={};
+  let sum=0,even=0,low=0;
+  asc.forEach((d,i)=>{d.numbers.forEach(x=>{fn[x]=(fn[x]||0)+1;last[x]=i;sum+=x;if(x%2==0)even++;if(x<=25)low++});
+    d.stars.forEach(x=>{fs[x]=(fs[x]||0)+1;lastS[x]=i;});});
+  const rank=(f,m)=>Array.from({length:m},(_,i)=>i+1).sort((a,b)=>(f[b]||0)-(f[a]||0)||a-b);
+  const hot=rank(fn,50).slice(0,5),cold=rank(fn,50).reverse().slice(0,5);
+  const hotS=rank(fs,12).slice(0,3);
+  const late=Array.from({length:50},(_,i)=>i+1).sort((a,b)=>(last[a]??-1)-(last[b]??-1)||a-b).slice(0,5);
+  const ball=(x,f,c='')=>`<span class="ball ${c} ${mine.n.has(x)&&c!=='s'?'mine':''}">${x}<i>${f}×</i></span>`;
+  // mes numéros : sortis combien de fois
+  const mineList=[...mine.n].sort((a,b)=>a-b).map(x=>ball(x,fn[x]||0)).join('');
+  const mineStars=[...mine.s].sort((a,b)=>a-b).map(x=>`<span class="ball s mine">${x}<i>${fs[x]||0}×</i></span>`).join('');
+  $('stats').innerHTML=`
+   <div class="sgrid" style="margin-bottom:14px">
+     <div class="stat"><h3>Tirages analysés</h3><b>${N}</b><div class="mini">du ${asc[0].date} au ${asc[N-1].date}</div></div>
+     <div class="stat"><h3>Somme moyenne</h3><b>${(sum/N).toFixed(0)}</b><div class="mini">des 5 numéros (théorique ≈ 127)</div></div>
+     <div class="stat"><h3>Pairs / impairs</h3><b>${Math.round(even/(N*5)*100)}% / ${100-Math.round(even/(N*5)*100)}%</b><div class="mini">des numéros tirés</div></div>
+     <div class="stat"><h3>Petits (1-25) / grands</h3><b>${Math.round(low/(N*5)*100)}% / ${100-Math.round(low/(N*5)*100)}%</b></div>
+   </div>
+   <div class="sgrid" style="margin-bottom:14px">
+     <div class="stat"><h3>🔥 Numéros les plus sortis</h3><div class="top">${hot.map(x=>ball(x,fn[x]||0)).join('')}</div></div>
+     <div class="stat"><h3>❄️ Numéros les moins sortis</h3><div class="top">${cold.map(x=>ball(x,fn[x]||0)).join('')}</div></div>
+     <div class="stat"><h3>⏳ Plus longues absences</h3><div class="top">${late.map(x=>`<span class="ball ${mine.n.has(x)?'mine':''}">${x}<i>${last[x]==null?'∞':N-1-last[x]}t</i></span>`).join('')}</div><div class="mini" style="margin-top:10px">t = tirages depuis la dernière sortie</div></div>
+     <div class="stat"><h3>★ Étoiles les plus sorties</h3><div class="top">${hotS.map(x=>`<span class="ball s ${mine.s.has(x)?'mine':''}">${x}<i>${fs[x]||0}×</i></span>`).join('')}</div></div>
+   </div>
+   <div class="stat" style="margin-bottom:14px"><h3>Fréquence des numéros (1-50) — en vert : dans mes grilles</h3>${freqBars(fn,50,mine.n,'#4f8cff')}</div>
+   <div class="stat" style="margin-bottom:14px"><h3>Fréquence des étoiles (1-12)</h3>${freqBars(fs,12,mine.s,'#f5c04a')}</div>
+   <div class="stat"><h3>Mes numéros : sorties sur la période</h3>
+     <div class="top" style="margin-bottom:14px">${mineList}</div><div class="top">${mineStars}</div></div>`;
+}
+
+/* ---------- ajout manuel ---------- */
+const nums=s=>s.split(/[\s,;-]+/).filter(Boolean).map(Number);
+$('btnAdd').onclick=()=>{
+  const d={date:$('mDate').value,numbers:nums($('mNums').value),stars:nums($('mStars').value)};
+  if(!normDraw(d)){alert('Date, 5 numéros et 2 étoiles requis.');return}
+  mergeDraws([d]);render();
+};
+$('btnJson').onclick=()=>{
+  try{let j=JSON.parse($('json').value);if(!Array.isArray(j))j=[j];$('status').textContent=`✓ ${mergeDraws(j)} tirage(s) importé(s)`;render();}
+  catch(e){alert('JSON invalide')}
+};
+$('btnUpdate').onclick=update;
+$('btnSave').onclick=()=>{saveCfg();$('status').textContent='✓ Grilles enregistrées'};
+
+const SEED_DRAWS=[{"date":"2026-01-02","numbers":[8,27,42,44,46],"stars":[1,10]},{"date":"2026-01-06","numbers":[5,14,17,18,31],"stars":[10,12]},{"date":"2026-01-09","numbers":[1,7,10,26,34],"stars":[2,4]},{"date":"2026-01-13","numbers":[6,10,18,44,47],"stars":[2,10]},{"date":"2026-01-16","numbers":[5,17,24,29,50],"stars":[5,10]},{"date":"2026-01-20","numbers":[11,18,19,22,50],"stars":[1,11]},{"date":"2026-01-23","numbers":[4,5,13,21,42],"stars":[3,10]},{"date":"2026-01-27","numbers":[4,23,42,43,47],"stars":[3,9]},{"date":"2026-01-30","numbers":[14,18,31,35,46],"stars":[7,11]},{"date":"2026-02-03","numbers":[26,27,28,34,37],"stars":[4,9]},{"date":"2026-02-06","numbers":[10,13,20,23,24],"stars":[6,11]},{"date":"2026-02-10","numbers":[1,17,19,34,42],"stars":[5,8]},{"date":"2026-02-13","numbers":[9,13,31,37,40],"stars":[6,9]},{"date":"2026-02-17","numbers":[1,4,6,10,41],"stars":[5,12]},{"date":"2026-02-20","numbers":[13,24,28,33,35],"stars":[5,9]},{"date":"2026-02-24","numbers":[10,27,40,43,47],"stars":[6,10]},{"date":"2026-02-27","numbers":[14,24,27,39,42],"stars":[6,10]},{"date":"2026-03-03","numbers":[6,7,24,34,50],"stars":[5,7]},{"date":"2026-03-06","numbers":[15,16,19,28,37],"stars":[6,9]},{"date":"2026-03-10","numbers":[12,14,27,44,50],"stars":[4,12]},{"date":"2026-03-13","numbers":[13,17,26,41,48],"stars":[4,10]},{"date":"2026-03-17","numbers":[5,17,28,33,41],"stars":[3,9]},{"date":"2026-03-20","numbers":[5,12,16,37,46],"stars":[8,10]},{"date":"2026-03-24","numbers":[12,16,17,18,27],"stars":[1,3]},{"date":"2026-03-27","numbers":[4,10,43,44,48],"stars":[2,4]},{"date":"2026-03-31","numbers":[5,8,10,33,38],"stars":[2,7]},{"date":"2026-04-03","numbers":[8,27,29,46,49],"stars":[2,10]},{"date":"2026-04-07","numbers":[11,14,19,36,49],"stars":[6,7]},{"date":"2026-04-10","numbers":[10,13,14,38,41],"stars":[6,9]},{"date":"2026-04-14","numbers":[1,2,4,28,44],"stars":[5,12]},{"date":"2026-04-17","numbers":[22,23,28,41,47],"stars":[6,8]},{"date":"2026-04-21","numbers":[13,16,29,40,47],"stars":[3,4]},{"date":"2026-04-24","numbers":[25,26,30,40,45],"stars":[1,5]},{"date":"2026-04-28","numbers":[26,29,41,46,47],"stars":[8,9]},{"date":"2026-05-01","numbers":[3,9,42,46,47],"stars":[1,11]},{"date":"2026-05-05","numbers":[3,4,8,20,31],"stars":[6,8]},{"date":"2026-05-08","numbers":[2,17,19,34,37],"stars":[8,11]},{"date":"2026-05-12","numbers":[4,26,32,35,36],"stars":[5,7]},{"date":"2026-05-15","numbers":[3,10,38,41,43],"stars":[2,9]},{"date":"2026-05-19","numbers":[2,12,20,38,45],"stars":[2,5]},{"date":"2026-05-22","numbers":[6,22,26,31,37],"stars":[5,8]},{"date":"2026-05-26","numbers":[6,23,25,35,37],"stars":[6,12]},{"date":"2026-05-29","numbers":[5,14,18,31,35],"stars":[2,12]},{"date":"2026-06-02","numbers":[6,9,17,18,42],"stars":[7,9]},{"date":"2026-06-05","numbers":[5,6,16,17,49],"stars":[2,12]},{"date":"2026-06-09","numbers":[2,7,23,44,46],"stars":[3,5]},{"date":"2026-06-12","numbers":[4,7,14,22,23],"stars":[1,7]},{"date":"2026-06-16","numbers":[18,25,31,37,45],"stars":[4,9]},{"date":"2026-06-19","numbers":[8,34,39,41,42],"stars":[2,7]},{"date":"2026-06-23","numbers":[3,33,36,45,46],"stars":[5,6]},{"date":"2026-06-26","numbers":[6,16,26,34,35],"stars":[11,12]},{"date":"2026-06-30","numbers":[1,8,37,44,48],"stars":[2,6]},{"date":"2026-07-03","numbers":[2,12,17,25,39],"stars":[1,2]},{"date":"2026-07-07","numbers":[5,29,33,45,47],"stars":[5,8]},{"date":"2026-07-10","numbers":[2,14,28,33,48],"stars":[8,10]},{"date":"2026-07-14","numbers":[10,19,37,42,47],"stars":[9,12]},{"date":"2026-07-17","numbers":[12,21,23,34,40],"stars":[9,10]},{"date":"2026-07-21","numbers":[2,3,8,28,39],"stars":[2,11]},{"date":"2026-07-24","numbers":[8,10,30,36,47],"stars":[1,4]},{"date":"2026-07-28","numbers":[5,7,24,30,49],"stars":[10,11]},{"date":"2026-07-31","numbers":[10,24,25,31,45],"stars":[4,5]},{"date":"2026-08-04","numbers":[25,30,34,46,50],"stars":[1,12]},{"date":"2026-08-07","numbers":[26,29,35,38,47],"stars":[1,2]},{"date":"2026-08-11","numbers":[3,11,17,46,48],"stars":[1,2]},{"date":"2026-08-14","numbers":[5,29,39,48,49],"stars":[4,8]},{"date":"2026-08-18","numbers":[3,9,38,40,50],"stars":[6,10]},{"date":"2026-08-21","numbers":[10,14,15,19,45],"stars":[4,12]},{"date":"2026-08-25","numbers":[8,16,30,47,48],"stars":[4,9]},{"date":"2026-08-28","numbers":[7,14,28,42,45],"stars":[6,9]},{"date":"2026-09-01","numbers":[2,10,23,37,47],"stars":[3,5]},{"date":"2026-09-04","numbers":[11,12,19,27,46],"stars":[4,12]},{"date":"2026-09-08","numbers":[13,17,33,35,39],"stars":[7,12]},{"date":"2026-09-11","numbers":[1,7,15,39,50],"stars":[1,11]},{"date":"2026-09-15","numbers":[10,16,18,22,28],"stars":[6,10]},{"date":"2026-09-18","numbers":[8,17,25,30,44],"stars":[2,3]},{"date":"2026-09-22","numbers":[13,14,16,44,50],"stars":[10,12]},{"date":"2026-09-25","numbers":[11,12,15,38,49],"stars":[10,12]},{"date":"2026-09-29","numbers":[4,7,12,31,44],"stars":[8,11]},{"date":"2026-10-02","numbers":[7,8,10,22,35],"stars":[2,10]},{"date":"2026-10-06","numbers":[18,22,32,41,48],"stars":[8,10]},{"date":"2026-10-09","numbers":[5,20,24,31,45],"stars":[5,10]},{"date":"2026-10-13","numbers":[21,23,39,44,49],"stars":[4,11]},{"date":"2026-10-16","numbers":[7,15,16,22,35],"stars":[4,6]},{"date":"2026-10-20","numbers":[9,15,16,37,43],"stars":[7,10]},{"date":"2026-10-23","numbers":[24,33,35,44,47],"stars":[7,11]},{"date":"2026-10-27","numbers":[21,30,32,42,48],"stars":[3,6]},{"date":"2026-10-30","numbers":[3,12,14,17,37],"stars":[3,12]},{"date":"2026-11-03","numbers":[13,23,38,39,48],"stars":[5,8]},{"date":"2026-11-06","numbers":[7,13,37,47,49],"stars":[7,11]},{"date":"2026-11-10","numbers":[15,18,31,37,41],"stars":[1,5]},{"date":"2026-11-13","numbers":[16,27,32,41,45],"stars":[2,12]},{"date":"2026-11-17","numbers":[35,37,38,46,48],"stars":[1,2]},{"date":"2026-11-20","numbers":[8,21,24,36,49],"stars":[1,8]},{"date":"2026-11-24","numbers":[3,5,37,44,49],"stars":[5,6]},{"date":"2026-11-27","numbers":[12,17,26,34,38],"stars":[5,9]},{"date":"2026-12-01","numbers":[10,14,15,17,23],"stars":[8,12]},{"date":"2026-12-04","numbers":[2,10,16,36,50],"stars":[9,10]},{"date":"2026-12-08","numbers":[11,22,24,26,36],"stars":[5,8]},{"date":"2026-12-11","numbers":[22,25,32,37,39],"stars":[3,4]}];
+mergeDraws(SEED_DRAWS);
+renderGrids();render();
+if(navigator.onLine)update();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
