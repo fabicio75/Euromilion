@@ -1,0 +1,49 @@
+name: Tirages Euromillions
+
+on:
+  schedule:
+    - cron: '17 22 * * 2,5'   # mardi et vendredi soir, après le tirage
+    - cron: '17 6 * * 3,6'    # mercredi et samedi matin, au cas où
+  workflow_dispatch:           # bouton « Run workflow » pour lancer à la main
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  tirages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les nouveaux tirages
+        run: python3 scripts/update_tirages.py tirages.json
+
+      - name: Enregistrer tirages.json
+        run: |
+          if ! git diff --quiet -- tirages.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add tirages.json
+            git commit -m "Nouveaux tirages Euromillions"
+            git push
+          else
+            echo "Pas de nouveau tirage."
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
