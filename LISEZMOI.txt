@@ -1,0 +1,11 @@
+EUROMILLIONS - MISE EN PLACE SUR GITHUB (une seule fois)
+
+Fichiers du depot :
+  index.html, sw.js, manifest.webmanifest, icones .png  -> l'application
+  tirages.json                      -> la liste des tirages (mise a jour par GitHub)
+  scripts/update_tirages.py         -> le programme qui va chercher les nouveaux tirages
+  .github/workflows/tirages.yml     -> le reglage qui le lance chaque mardi et vendredi soir
+
+Le fichier .github/workflows/tirages.yml est souvent cache par l'ordinateur
+(son dossier commence par un point). Le plus sur est de le creer sur github.com :
+Add file > Create new file, nom : .github/workflows/tirages.yml, puis coller son contenu.
